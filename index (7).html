@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Гра за булаву · znohub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E8322B; --red2:#F2766B; --red-deep:#C42019;
+  --bg:#FFF4F3; --pink:#FFE1DE; --pink2:#FFD0CB;
+  --card:#FFFFFF; --ink:#1E1A1A; --muted:#6E5F5E; --line:#F3B4AE;
+  --ok:#1F9D55; --ok-bg:#E3F6EA; --bad:#D92B23; --bad-bg:#FFE6E4; --gold:#F5B82E;
+  --shadow:0 6px 18px rgba(200,40,30,.12);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1A1212; --pink:#2E1C1B; --pink2:#40211F; --card:#241818; --ink:#F7ECEB; --muted:#C2A9A6; --line:#6A2F2B;
+    --ok:#4ACB7F; --ok-bg:#183024; --bad:#FF6B60; --bad-bg:#3A1B19; --shadow:0 6px 18px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1A1212; --pink:#2E1C1B; --pink2:#40211F; --card:#241818; --ink:#F7ECEB; --muted:#C2A9A6; --line:#6A2F2B;
+  --ok:#4ACB7F; --ok-bg:#183024; --bad:#FF6B60; --bad-bg:#3A1B19; --shadow:0 6px 18px rgba(0,0,0,.35); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+.logo{font-weight:800;font-size:24px;letter-spacing:-.045em;line-height:1;white-space:nowrap;display:inline-flex;align-items:baseline}
+.logo svg{width:.6em;height:.6em;margin:0 .03em 0 .01em;flex:none;position:relative;top:.03em}
+.logo svg circle{fill:currentColor}
+.logo svg path{stroke:var(--cut,var(--pink))}
+
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding:10px 16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
+.topbar-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px;background:var(--pink);border-radius:999px;padding:9px 20px}
+.handle{margin-left:auto;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.handle svg{width:16px;height:16px}
+main{max-width:1100px;margin:0 auto;padding:6px 16px 56px}
+
+.banner{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(100deg,var(--red) 0%,var(--red2) 100%);color:#fff;padding:20px 24px;text-align:center}
+.banner svg.chev{position:absolute;top:0;height:100%;width:34%;opacity:.22;pointer-events:none}
+.banner svg.l{left:0}.banner svg.r{right:0;transform:scaleX(-1)}
+.banner h2{position:relative;margin:0;font-weight:500;font-size:clamp(22px,3.4vw,30px)}
+
+.hero{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(135deg,#B81710 0%,var(--red) 55%,var(--red2) 100%);color:#fff;padding:26px 28px 28px;margin-top:10px;min-height:300px;display:flex;flex-direction:column}
+.hero .bigchev{position:absolute;right:-90px;top:20px;width:min(620px,90%);opacity:.15;pointer-events:none}
+.hero h1{position:relative;margin:10px 0 6px;font-weight:500;font-size:clamp(38px,7.4vw,74px);line-height:1;letter-spacing:-.025em}
+.hero .yrs{position:relative;font-size:clamp(17px,2.4vw,22px);opacity:.92;margin:0 0 22px;max-width:40ch}
+.tagrow{position:relative;display:flex;align-items:center;gap:10px;margin-top:auto}
+.dots3{display:flex;gap:6px}.dots3 i{width:11px;height:11px;border-radius:50%;display:block}
+.tag{background:#fff;color:var(--red);border-radius:999px;padding:6px 16px;font-weight:600;font-size:15px}
+.lead{font-size:17.5px;max-width:66ch;margin:20px auto 18px;text-align:center}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tcard{position:relative;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px 14px;display:flex;flex-direction:column;gap:4px;min-height:132px;transition:transform .12s,border-color .12s,box-shadow .12s}
+.tcard:hover{border-color:var(--red);box-shadow:var(--shadow);transform:translateY(-2px)}
+.tcard .num{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.02em}
+.tcard .nm{font-size:16.5px;font-weight:700;line-height:1.25}
+.tcard .yy{font-size:13.5px;color:var(--muted)}
+.stars{display:flex;gap:3px;margin-top:auto;padding-top:6px}
+.stars svg{width:18px;height:18px}
+.stars .on{fill:var(--gold)}.stars .off{fill:var(--pink2)}
+.mix{grid-column:1/-1;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:0;min-height:0;flex-direction:row;align-items:center;gap:16px;padding:18px 22px}
+.mix .nm{font-size:20px}
+.mix .yy{color:#fff;opacity:.9}
+.mix .go{margin-left:auto;background:#fff;color:var(--red);border-radius:12px;padding:10px 16px;font-weight:700;white-space:nowrap}
+.legend-s{color:var(--muted);font-size:14px;text-align:center;margin:14px 0 0}
+
+.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.serif{font-family:"Lora",Georgia,serif}
+.hero.gb{background:radial-gradient(120% 120% at 80% 0%,#F2766B 0%,#E8322B 35%,#8E120C 100%)}
+.hero .mace{position:absolute;right:28px;top:40px;width:min(250px,34%);opacity:.9;pointer-events:none}
+.hero .quote{position:relative;font-family:"Lora",Georgia,serif;font-style:italic;font-size:clamp(16px,2.2vw,20px);opacity:.95;max-width:46ch;margin:0 0 20px}
+.lead{font-size:17.5px;max-width:66ch;margin:20px auto 16px;text-align:center}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.plan div{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.plan b{display:block;font-size:30px;line-height:1.1;margin-bottom:6px}
+.plan strong{display:block;font-size:16px;margin-bottom:4px}
+.plan p{margin:0;color:var(--muted);font-size:14px}
+.center{text-align:center}
+.btn{border:0;border-radius:14px;padding:13px 26px;font-weight:700;font-size:16.5px;background:var(--red);color:#fff;box-shadow:var(--shadow);transition:transform .12s,background .12s}
+.btn:hover{background:var(--red-deep)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card);color:var(--red);border:2px solid var(--red);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.stage-head{margin:14px 0 14px}
+.task{margin:12px auto 0;max-width:70ch;text-align:center;color:var(--muted)}
+.steps{display:flex;gap:6px;margin-left:8px}
+.step{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--card);color:var(--muted);border:2px solid var(--line)}
+.step.on{background:var(--red);color:#fff;border-color:var(--red)}
+.step.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.score-chip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;color:var(--red-deep)}
+.score-chip svg{width:16px;height:16px}
+
+/* houses */
+.houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.house{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
+.house:hover{border-color:var(--red)}
+.house .sg{font-size:40px;line-height:1}
+.house .nm{font-size:18px;font-weight:800}
+.house .mt{font-family:"Lora",Georgia,serif;font-style:italic;color:var(--red-deep);font-size:15.5px}
+.house .more{display:none;font-size:14.5px;line-height:1.45;border-top:1px dashed var(--pink2);padding-top:8px;margin-top:4px}
+.house .more b{color:var(--ink)}
+.house.open{border-color:var(--red);box-shadow:var(--shadow)}
+.house.open .more{display:block}
+.house .tap{font-size:13px;color:var(--muted);margin-top:auto}
+.house.open .tap{display:none}
+.house.seen:not(.open) .tap::after{content:" ✓";color:var(--ok);font-weight:800}
+
+/* throne tracker */
+.track{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 14px}
+.slot{width:44px;height:44px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-size:20px;background:var(--card);position:relative}
+.slot.f{border-style:solid;border-color:var(--red);background:var(--pink)}
+.slot.cur{border-color:var(--red);border-style:solid;box-shadow:0 0 0 3px var(--pink2)}
+.slot small{position:absolute;bottom:-17px;font-size:10px;color:var(--muted);white-space:nowrap}
+.chap{max-width:820px;margin:0 auto;display:grid;gap:14px}
+.chron{position:relative;background:#FBF3E4;color:#3a2a14;border:2px solid #E3CFA8;border-radius:22px;padding:20px 22px 20px 24px;overflow:hidden}
+.chron .dt{display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:10px;padding:4px 12px;font-size:14px;margin-bottom:10px;font-family:"Onest",sans-serif}
+.chron p{margin:0;font-family:"Lora",Georgia,serif;font-size:18px;line-height:1.55}
+.chron .lbl{font-family:"Onest",sans-serif;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9a7a45;margin-bottom:6px}
+.q{font-size:20px;font-weight:800;margin:4px 0 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;font-size:16px;font-weight:700;line-height:1.3;display:flex;align-items:center;gap:10px;transition:border-color .12s,background .12s}
+.opt .sg{font-size:26px;flex:none}
+.opt:hover:not([disabled]){border-color:var(--red)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.dim{opacity:.5}
+.reveal{display:none;grid-template-columns:120px 1fr;gap:16px;align-items:center;background:linear-gradient(135deg,#B81710 0%,var(--red) 55%,var(--red2) 100%);color:#fff;border-radius:22px;padding:18px 20px}
+.reveal.show{display:grid}
+.throne{position:relative;width:120px;height:120px}
+.throne svg{position:absolute;inset:0;width:100%;height:100%}
+.throne .sg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:40px;white-space:nowrap}
+.reveal .v{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.reveal h3{margin:2px 0 6px;font-size:22px;line-height:1.2}
+.reveal p{margin:0;font-size:15.5px;line-height:1.45}
+.bonus{display:none;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 18px}
+.bonus.show{display:block}
+.bonus .tag2{display:inline-block;background:var(--pink);color:var(--red-deep);font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px;margin-bottom:8px}
+.bonus .q{font-size:18px;margin-bottom:12px}
+.bonus .opt{font-weight:600;font-size:15.5px}
+.bonus .ex{display:none;margin-top:12px;border-radius:14px;padding:10px 14px;font-size:15px}
+.bonus .ex.show{display:block}
+.ex.good{background:var(--ok-bg)}.ex.bad{background:var(--bad-bg)}
+.nextrow{display:none;justify-content:center}
+.nextrow.show{display:flex}
+.pair{display:inline-flex;gap:2px;font-size:24px;white-space:nowrap;flex:none}
+.alev{background:#FBF3E4;border:2px solid #E3CFA8;border-radius:22px;padding:18px 22px;color:#3a2a14}
+.alev .dt{display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:10px;padding:4px 12px;font-size:14px;margin-bottom:8px}
+.alev h3{margin:0;font-family:"Lora",Georgia,serif;font-size:26px}
+.alex{display:none;border-radius:16px;padding:12px 16px;font-size:15.5px}
+.alex.show{display:block}
+
+/* final */
+.res{max-width:820px;margin:16px auto 0;display:grid;gap:16px}
+.score{display:flex;align-items:center;gap:22px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--red) calc(var(--p)*1%),var(--pink2) 0)}
+.ring span{width:94px;height:94px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:24px;font-weight:800}
+.score h2{margin:0 0 4px;font-size:23px}
+.score p{margin:0;color:var(--muted)}
+.epi{background:#FBF3E4;border:2px solid #E3CFA8;border-radius:22px;padding:20px 22px;color:#3a2a14}
+.epi p{margin:0;font-family:"Lora",Georgia,serif;font-size:17.5px;line-height:1.6}
+.chronlist{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:8px 18px}
+.chronlist h3{margin:10px 0 6px}
+.cl{display:grid;grid-template-columns:44px 150px 1fr;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--pink2)}
+.cl:last-child{border:0}
+.cl .sg{font-size:26px;text-align:center}
+.cl .d{font-weight:800;color:var(--red);font-size:14.5px}
+.cl .w{font-size:15px}
+.mist{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px}
+.mist h3{margin:0 0 8px}.mist ul{margin:0;padding-left:20px}.mist li{margin:7px 0;font-size:15px}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (max-width:760px){
+  .plan{grid-template-columns:1fr 1fr}
+  .opts{grid-template-columns:1fr}
+  .reveal{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .handle span{display:none}
+  .topbar-in{padding:8px 12px;gap:8px}
+  .steps{margin-left:0}.step{width:24px;height:24px;font-size:12px}
+  .score{flex-direction:column;text-align:center}
+  .cl{grid-template-columns:36px 1fr;}
+  .cl .w{grid-column:2}
+  .slot{width:36px;height:36px;font-size:17px}
+  .hero .mace{width:120px;top:24px;right:10px;opacity:.22}
+  .cl{gap:2px 12px;padding:8px 0}
+  .cl .sg{grid-row:span 2}
+  .chron p{font-size:17px}
+}
+@media (max-width:420px){.plan{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <span class="logo" id="logo" aria-label="znohub"></span>
+  <div class="steps" id="steps" aria-label="Етапи гри"></div>
+  <span class="score-chip" id="pts" title="Булави"></span>
+  <div class="handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>yanina_znohub_hist</span></div>
+</div></header>
+<main id="app"></main>
+<script>const H={
+ ucr:{s:'📜',n:'Дім Центральної Ради',m:'«Спершу автономія, а потім — незалежність»',l:'М. Грушевський, В. Винниченко',g:'автономія України, згодом незалежна УНР',f:'Українська Центральна Рада (17 березня 1917 р.). Чотири Універсали провели її від автономії до незалежності (IV Універсал, 22 січня 1918 р.).'},
+ het:{s:'🌾',n:'Дім Гетьмана',m:'«Порядок, власність і гривня»',l:'П. Скоропадський',g:'Українська держава з опорою на заможних власників',f:'Українська держава (квітень – грудень 1918 р.): гривня, Українська академія наук, 2 українські університети, понад 150 гімназій. Спиралася на німецькі війська.'},
+ dir:{s:'🖐️',n:'Дім Директорії',m:'«П’ятеро повстали — гетьман упав»',l:'В. Винниченко, С. Петлюра',g:'відновлена УНР',f:'Директорію створили 14 листопада 1918 р. п’ятеро: В. Винниченко, С. Петлюра, Ф. Швець, А. Макаренко, О. Андріївський. З 13 лютого 1919 р. її очолив С. Петлюра.'},
+ zunr:{s:'🦁',n:'Дім ЗУНР',m:'«Лев не відступає»',l:'Є. Петрушевич, Д. Вітовський, К. Левицький',g:'українська держава на західноукраїнських землях',f:'ЗУНР проголошено 13 листопада 1918 р. Її армія — Українська Галицька Армія (УГА). 22 січня 1919 р. — Акт Злуки з УНР.'},
+ red:{s:'🚩',n:'Дім Червоних',m:'«Вся влада — радам»',l:'В. Ленін, Л. Троцький, М. Муравйов; в УСРР — Х. Раковський, Г. Петровський',g:'радянська влада і комунізм',f:'Більшовики чотири рази встановлювали владу в Україні. Політика «воєнного комунізму»: продрозкладка, продзагони, заборона вільної торгівлі, «червоний терор».'},
+ white:{s:'⚪',n:'Дім Білих',m:'«Єдина й неподільна Росія»',l:'А. Денікін, П. Врангель',g:'відновлення єдиної Росії',f:'Добровольча армія А. Денікіна не визнавала УНР, повертала власність поміщикам, скасувала 8-годинний робочий день, проводила русифікацію.'},
+ anarch:{s:'🏴',n:'Дім Анархії',m:'«Ні панів, ні держави»',l:'Н. Махно',g:'селянські общини без держави',f:'Махновці сповідували анархізм. Центр — Гуляйполе на Катеринославщині. Воювали і проти гетьмана, і проти білих, і з більшовиками, і проти них.'},
+ cp:{s:'🇩🇪',n:'Чужинці: Четверний союз',m:'«Мир — в обмін на хліб»',l:'командувач Г. Ейхгорн',g:'продовольство з України',f:'За Берестейським миром (9 лютого 1918 р.) 450-тисячна армія Німеччини й Австро-Угорщини прийшла в Україну. Ейхгорн наказав повністю засіяти поля й запровадив воєнно-польові суди.'},
+ pl:{s:'🇵🇱',n:'Чужинці: Польща',m:'«Кордон — якомога далі на схід»',l:'Ю. Пілсудський',g:'західноукраїнські землі',f:'Відновлена в листопаді 1918 р. Польща захопила Львів (21 листопада 1918 р.) і Галичину. 1920 р. уклала з УНР Варшавську угоду, а 1921 р. — Ризький мир із більшовиками.'}
+};
+const O=k=>H[k].s+' '+H[k].n;
+const CH=[
+ {d:'березень 1917 р.',t:'Імперія Романових упала: Микола ІІ зрікся влади. У Петрограді правлять Тимчасовий уряд і ради робітничих та солдатських депутатів. А в Києві представники українських партій зібралися, щоб створити власну, третю владу…',
+  a:'ucr',o:['ucr','het','red','dir'],r:'17 березня 1917 р. засновано Українську Центральну Раду. Головою обрали М. Грушевського.',
+  b:{q:'Яка партія в Центральній Раді була найбільшою?',a:'УПСР',o:['УПСР','УСДРП','УПСФ','ТУП'],e:'Основу УЦР становили УСДРП, УПСФ (колишня ТУП) та УПСР — найбільша партія.'}},
+ {d:'8 лютого 1918 р.',t:'Дім Ради проголосив повну незалежність. Та з півночі вже йшло військо Муравйова. Під Крутами його затримав загін, де було 500 студентів, а в самому Києві спалахнуло повстання на заводі «Арсенал»…',
+  a:'red',o:['red','white','het','cp'],r:'8 лютого 1918 р. більшовицькі війська М. Муравйова захопили Київ. Перша спроба встановити радянську владу: націоналізація, вивезення хліба, «червоний терор».',
+  b:{q:'Куди переїхали керівники УНР?',a:'Житомир',o:['Житомир','Вінниця','Харків','Кам’янець-Подільський'],e:'Після захоплення Києва 8 лютого 1918 р. керівники УНР переїхали в Житомир.'}},
+ {d:'березень 1918 р.',t:'Дім Ради знайшов союзників у Бересті: мир в обмін на хліб. 18 лютого 450-тисячна армія чужинців рушила разом із військами УЦР на більшовиків…',
+  a:'ucr',o:['ucr','het','red','dir'],r:'Березень – квітень 1918 р.: німецько-австрійські війська разом із військами УЦР повалили радянську владу. Центральна Рада повернулася, але тепер у країні стояла 450-тисячна чужоземна армія.',
+  b:{q:'Що УНР пообіцяла Четверному союзу за Берестейським миром?',a:'Продовольство: хліб, м’ясо, яйця, цукор',o:['Продовольство: хліб, м’ясо, яйця, цукор','Чорноморський флот','Східну Галичину','Власну армію для війни на заході'],e:'УНР зобов’язалася надати значну матеріальну допомогу продуктами. Натомість Австро-Угорщина пообіцяла створити зі Східної Галичини та Буковини автономний край.'}},
+ {d:'29 квітня 1918 р.',t:'Чужинці почали господарювати: Ейхгорн наказав повністю засіяти поля й запровадив воєнно-польові суди. Дім Ради саме ухвалював Конституцію, коли на хліборобському з’їзді вирішили передати владу генералові з козацько-старшинського роду…',
+  a:'het',o:['het','dir','white','red'],r:'29 квітня 1918 р. на Всеукраїнському хліборобському з’їзді владу передали П. Скоропадському, УЦР розпустили. Наступного дня він проголосив себе «гетьманом усієї України».',
+  b:{q:'Як називалася держава гетьмана П. Скоропадського?',a:'Українська держава',o:['Українська держава','Українська Народна Республіка','Українська СРР','Західна Область УНР'],e:'УНР перестала існувати, натомість виникла Українська держава на чолі з гетьманом.'}},
+ {d:'14 грудня 1918 р.',t:'Німеччина програла світову війну й вивела війська. Гетьман проголосив федерацію з небільшовицькою Росією. А 14 листопада п’ятеро змовників створили новий орган, і січові стрільці виступили з Білої Церкви…',
+  a:'dir',o:['dir','ucr','red','white'],r:'14 грудня 1918 р. війська Директорії вступили до Києва. П. Скоропадський зрікся влади й виїхав до Німеччини. 18 грудня до Києва прибула Директорія.',
+  b:{q:'Де 18 листопада 1918 р. війська гетьмана зазнали поразки?',a:'Під Мотовилівкою',o:['Під Мотовилівкою','Під Крутами','Під Бережанами','Під Горлицями'],e:'Бій під Мотовилівкою 18 листопада 1918 р. завершився поразкою військ гетьмана.'}},
+ {d:'5 лютого 1919 р.',t:'Радянська Росія анулювала Берестейський мир і не визнала Директорію. 16 січня 1919 р. Директорія оголосила їй війну. Але з півночі вже йшли полки…',
+  a:'red',o:['red','white','pl','het'],r:'5 лютого 1919 р. радянські війська ввійшли до Києва. Удруге в Україні встановили радянську владу, створили УСРР.',
+  b:{q:'Куди переїхала Директорія з Києва?',a:'Вінниця',o:['Вінниця','Житомир','Станіславів','Тернопіль'],e:'5 лютого 1919 р. Директорія переїхала до Вінниці.'}},
+ {d:'30 серпня 1919 р.',t:'Галицька армія не втримала свої землі під натиском поляків і перейшла на схід, до військ Наддніпрянщини. Разом вони рушили на столицю…',
+  a:'dirzunr',o:['dirzunr','dir','zunr','red'],r:'30 серпня 1919 р. Київ здобули війська Директорії УНР та УГА.',
+  b:{q:'Через яку річку УГА відступила на Наддніпрянщину в липні 1919 р.?',a:'Збруч',o:['Збруч','Дністер','Сян','Буг'],e:'16–18 липня 1919 р. УГА відступила за Збруч і приєдналася до військ УНР.'}},
+ {d:'31 серпня 1919 р.',t:'Не встигли українські прапори замайоріти над Києвом, як з іншого боку до міста вступило військо, що мріяло про «єдину Росію»…',
+  a:'white',o:['white','red','pl','anarch'],r:'31 серпня 1919 р. до Києва вступили війська А. Денікіна. Українські війська відступили.',
+  b:{q:'Як в історії називають події 30–31 серпня 1919 р.?',a:'«Київська катастрофа»',o:['«Київська катастрофа»','«Листопадовий зрив»','Мотовилівка','Чортківська офензива'],e:'Події цих днів увійшли в історію як «Київська катастрофа».'}},
+ {d:'16 грудня 1919 р.',t:'Тиф косив армію УНР, а УГА перейшла до Денікіна. Армія УНР вирушила в рейд по тилах ворогів. Тим часом Добровольча армія відступала під ударами з півночі…',
+  a:'red',o:['red','dir','anarch','pl'],r:'16 грудня 1919 р. Київ знову зайняли більшовики — утретє. Добровольча армія Денікіна відступила в Крим.',
+  b:{q:'Хто очолив Перший зимовий похід армії УНР?',a:'М. Омелянович-Павленко',o:['М. Омелянович-Павленко','Ю. Тютюнник','П. Болбочан','О. Греков'],e:'Перший зимовий похід (6 грудня 1919 – 6 травня 1920 р.) очолив М. Омелянович-Павленко.'}},
+ {d:'6 травня 1920 р.',t:'С. Петлюра уклав у Варшаві угоду: визнання незалежності УНР в обмін на західноукраїнські землі. 25 квітня спільне військо рушило на схід…',
+  a:'dirpl',o:['dirpl','pl','white','dir'],r:'6 травня 1920 р. польсько-українські війська вступили до Києва.',
+  b:{q:'Що УНР віддавала Польщі за Варшавською угодою?',a:'Західноукраїнські землі',o:['Західноукраїнські землі','Крим','Донбас','Київщину'],e:'УНР погодилася передати Польщі західноукраїнські землі. Польща визнала незалежність УНР на чолі з Директорією.'}},
+ {d:'12 червня 1920 р.',t:'Польська влада повертала землю поміщикам і чинила репресії. Селяни пішли в партизани й підтримали Червону армію, яка перейшла в контрнаступ…',
+  a:'red',o:['red','white','ucr','anarch'],r:'12 червня 1920 р. Київ захопили більшовики. У липні 1920 р. в Україні вчетверте й остаточно встановили радянську владу.',
+  b:{q:'Який договір 1921 р. передав Польщі західноукраїнські землі й анулював Варшавську угоду?',a:'Ризький мирний договір',o:['Ризький мирний договір','Берестейський мирний договір','Старобільська угода','Сен-Жерменський договір'],e:'18 березня 1921 р. Польща, РСФРР та УСРР уклали Ризький мирний договір.'}}
+];
+H.dirzunr={s:'🖐️🦁',n:'Директорія УНР + ЗУНР (УГА)'};
+H.dirpl={s:'🖐️🇵🇱',n:'Директорія УНР + Польща'};
+const AL=[
+ {e:'Берестейський мирний договір',d:'9 лютого 1918 р.',a:['ucr','cp'],o:[['ucr','cp'],['het','cp'],['ucr','red'],['dir','pl']],x:'УНР (Центральна Рада) уклала мир із Четверним союзом: мир і військова допомога в обмін на продовольство.'},
+ {e:'Перемир’я з радянською Росією',d:'12 червня 1918 р.',a:['het','red'],o:[['het','red'],['ucr','red'],['dir','red'],['het','white']],x:'Українська держава П. Скоропадського 12 червня 1918 р. підписала перемир’я з радянською Росією.'},
+ {e:'Акт Злуки',d:'22 січня 1919 р.',a:['dir','zunr'],o:[['dir','zunr'],['ucr','zunr'],['dir','pl'],['het','zunr']],x:'У Києві проголосили Акт Злуки УНР і ЗУНР. ЗУНР стала Західною Областю УНР.'},
+ {e:'УГА переходить до Добровольчої армії',d:'6 листопада 1919 р.',a:['zunr','white'],o:[['zunr','white'],['zunr','red'],['dir','white'],['anarch','white']],x:'6 листопада 1919 р. УГА приєдналася до армії А. Денікіна.'},
+ {e:'УГА входить до складу Червоної армії',d:'грудень 1919 р.',a:['zunr','red'],o:[['zunr','red'],['zunr','white'],['dir','red'],['anarch','red']],x:'Після того як 16 грудня 1919 р. більшовики знову зайняли Київ, УГА увійшла до складу Червоної армії.'},
+ {e:'Варшавська угода',d:'21–24 квітня 1920 р.',a:['dir','pl'],o:[['dir','pl'],['red','pl'],['zunr','pl'],['dir','white']],x:'УНР (С. Петлюра) і Польща домовилися про спільну боротьбу проти більшовиків.'},
+ {e:'Старобільська угода',d:'осінь 1920 р.',a:['anarch','red'],o:[['anarch','red'],['anarch','dir'],['anarch','white'],['dir','red']],x:'Н. Махно припинив боротьбу проти більшовиків, і махновці разом із Червоною армією воювали проти П. Врангеля.'},
+ {e:'Ризький мирний договір',d:'18 березня 1921 р.',a:['pl','red'],o:[['pl','red'],['pl','dir'],['red','white'],['pl','zunr']],x:'Польща, РСФРР та УСРР уклали мир. Польща визнала УСРР і отримала західноукраїнські землі.'}
+];
+</script>
+<script>const LOGO='zn<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M8.2 5.6 L12.6 10 L8.2 14.4" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>hub.';
+document.getElementById('logo').innerHTML=LOGO;
+const CHEV='<svg class="chev CLS" viewBox="0 0 200 100" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="16"><path d="M70 -10 L20 50 L70 110"/><path d="M125 -10 L75 50 L125 110"/><path d="M180 -10 L130 50 L180 110"/></g></svg>';
+const banner=t=>`<div class="banner">${CHEV.replace('CLS','l')}${CHEV.replace('CLS','r')}<h2>${t}</h2></div>`;
+const MACE='<svg class="mace" viewBox="0 0 200 300" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M100 120 L100 285" stroke-width="12"/><path d="M86 270 H114" stroke-width="10"/><path d="M90 150 H110 M90 190 H110 M90 230 H110" stroke-width="6" opacity=".7"/></g><g fill="#fff"><circle cx="100" cy="78" r="46" opacity=".95"/><circle cx="100" cy="24" r="10"/><rect x="95" y="30" width="10" height="10"/></g><g stroke="#E8322B" stroke-width="5" fill="none" opacity=".8"><path d="M100 34 C80 55, 80 100, 100 124"/><path d="M100 34 C120 55, 120 100, 100 124"/><path d="M56 78 H144"/></g></svg>';
+const THRONE='<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M28 14 L40 26 L50 10 L60 24 L70 10 L80 26 L92 14 L90 76 L30 76 Z"/><path d="M22 76 H98 V88 H22 Z"/><path d="M28 88 V112 M92 88 V112" stroke-width="6" stroke-linecap="round"/></g></svg>';
+const BUL='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="5"/><rect x="11" y="11" width="2" height="11" rx="1"/></svg>';
+const $=s=>document.querySelector(s), app=$('#app');
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const emo=s=>`<span class="emo">${s}</span>`;
+let S;
+const reset=()=>{S={stage:-1,pts:0,max:CH.length*2+AL.length,ci:0,ai:0,seen:new Set(),throne:[],mist:[]};};
+reset();
+function hdr(){
+  $('#steps').innerHTML=[1,2,3,4].map((n,i)=>`<span class="step ${S.stage===4||i<S.stage?'done':i===S.stage?'on':''}">${n}</span>`).join('');
+  $('#pts').innerHTML=S.stage>=0?`${BUL} ${S.pts}`:'';
+  $('#pts').style.display=S.stage>=0?'':'none';
+}
+function go(st){S.stage=st;hdr();window.scrollTo({top:0});[intro,houses,chapter,alliance,final][st+1]();}
+function intro(){
+  S.stage=-1;hdr();
+  app.innerHTML=`<section class="hero gb">${MACE}
+    <span class="logo" style="--cut:var(--red);color:#fff;font-size:28px;position:relative">${LOGO}</span>
+    <h1>Гра за булаву</h1>
+    <p class="yrs" style="margin-bottom:10px">Хто сидить на троні Києва? Українська революція 1917–1921 рр.</p>
+    <p class="quote">«Коли граєш у гру за булаву, ти або перемагаєш, або переїжджаєш до Житомира».</p>
+    <div class="tagrow"><span class="dots3"><i style="background:#FF6B60"></i><i style="background:#F5C451"></i><i style="background:#5CC46B"></i></span><span class="tag">історія України</span></div></section>
+  <p class="lead">За чотири роки влада в Києві змінювалася знову й знову. Дізнайся, які доми боролися за трон, простеж кожну зміну влади й розкрий таємні союзи та зради.</p>
+  <div class="plan">
+    <div><b>${emo('🛡️')}</b><strong>Доми</strong><p>Познайомся з усіма силами, що воювали за Україну.</p></div>
+    <div><b>${emo('👑')}</b><strong>Хроніка трону</strong><p>11 змін влади в Києві: вгадай, хто наступний.</p></div>
+    <div><b>${emo('🤝')}</b><strong>Книга союзів</strong><p>Хто з ким домовився і кого зрадив.</p></div>
+    <div><b>${emo('📜')}</b><strong>Епілог</strong><p>Твій результат і вся хроніка трону.</p></div>
+  </div>
+  <p class="center"><button class="btn" id="go">Почати гру</button></p>`;
+  $('#go').onclick=()=>go(0);
+}
+const HKEYS=['ucr','het','dir','zunr','red','white','anarch','cp','pl'];
+function houses(){
+  app.innerHTML=`<div class="stage-head">${banner('Доми, що борються за трон')}<p class="task">Відкрий кожен дім: девіз, лідери, мета. Ці знання знадобляться в хроніці.</p></div>
+  <div class="houses">${HKEYS.map(k=>{const h=H[k];return `<button class="house ${S.seen.has(k)?'seen':''}" data-k="${k}" aria-expanded="false"><span class="sg emo">${h.s}</span><span class="nm">${h.n}</span><span class="mt">${h.m}</span>
+    <span class="more"><b>Лідери:</b> ${h.l}<br><b>Мета:</b> ${h.g}<br><span style="display:block;margin-top:6px">${h.f}</span></span><span class="tap">Торкнись, щоб відкрити</span></button>`;}).join('')}</div>
+  <p class="center" style="margin-top:20px"><button class="btn" id="nx">До хроніки трону</button></p>
+  <p class="center" style="color:var(--muted);font-size:14px;margin-top:-4px" id="cnt"></p>`;
+  const upd=()=>{$('#cnt').textContent=`Відкрито домів: ${S.seen.size} з ${HKEYS.length}`;};
+  app.querySelectorAll('.house').forEach(b=>b.onclick=()=>{const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o);S.seen.add(b.dataset.k);b.classList.add('seen');upd();});
+  upd(); $('#nx').onclick=()=>{S.ci=0;go(1);};
+}
+function track(){
+  return `<div class="track" aria-label="Хто сидів на троні">${CH.map((c,i)=>`<span class="slot ${S.throne[i]?'f':''} ${i===S.ci&&S.stage===1?'cur':''}" title="${c.d}">${S.throne[i]?emo(H[S.throne[i]].s.length>2?H[S.throne[i]].s.slice(0,2):H[S.throne[i]].s):i+1}</span>`).join('')}</div>`;
+}
+function optBtn(k,i,cls=''){return `<button class="opt ${cls}" data-i="${i}"><span class="sg emo">${H[k].s}</span><span>${H[k].n}</span></button>`;}
+function chapter(){
+  const c=CH[S.ci];
+  const opts=shuffle(c.o); c._o=opts;
+  app.innerHTML=`<div class="stage-head">${banner(`Хроніка трону · ${S.ci+1} з ${CH.length}`)}</div>${track()}
+  <div class="chap">
+    <div class="chron"><div class="lbl">Хроніка</div><span class="dt">${c.d}</span><p>${c.t}</p></div>
+    <p class="q">Хто сяде на київський трон?</p>
+    <div class="opts" id="o1">${opts.map((k,i)=>optBtn(k,i)).join('')}</div>
+    <div class="reveal" id="rv"><div class="throne">${THRONE}<span class="sg emo">${H[c.a].s}</span></div>
+      <div><div class="v" id="vv"></div><h3>${H[c.a].n}</h3><p>${c.r}</p></div></div>
+    <div class="bonus" id="bn"><span class="tag2">Бонусне питання · +1 булава</span><p class="q">${c.b.q}</p>
+      <div class="opts" id="o2"></div><div class="ex" id="bx"></div></div>
+    <div class="nextrow" id="nr"><button class="btn" id="nb">${S.ci<CH.length-1?'Наступний розділ хроніки':'До книги союзів'}</button></div>
+  </div>`;
+  app.querySelectorAll('#o1 .opt').forEach(b=>b.onclick=()=>pickThrone(+b.dataset.i));
+  $('#nb').onclick=()=>{ if(S.ci<CH.length-1){S.ci++;chapter();window.scrollTo({top:0});} else {S.ai=0;go(2);} };
+}
+function pickThrone(i){
+  const c=CH[S.ci], ok=c._o[i]===c.a;
+  app.querySelectorAll('#o1 .opt').forEach((b,j)=>{b.disabled=true; if(c._o[j]===c.a)b.classList.add('right'); else if(j===i)b.classList.add('wrong'); else b.classList.add('dim');});
+  if(ok)S.pts++; else S.mist.push(`${c.d}: на трон сів ${H[c.a].n}. ${c.r}`);
+  S.throne[S.ci]=c.a; hdr();
+  $('.track').outerHTML=track();
+  $('#vv').textContent=ok?'Правильно! На трон сідає':'Насправді на трон сів';
+  const rv=$('#rv'); rv.classList.add('show','pop');
+  const bo=shuffle(c.b.o); c._b=bo;
+  $('#o2').innerHTML=bo.map((t,j)=>`<button class="opt" data-j="${j}">${t}</button>`).join('');
+  $('#bn').classList.add('show');
+  app.querySelectorAll('#o2 .opt').forEach(b=>b.onclick=()=>pickBonus(+b.dataset.j));
+  window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});
+}
+function pickBonus(j){
+  const c=CH[S.ci], ok=c._b[j]===c.b.a;
+  app.querySelectorAll('#o2 .opt').forEach((b,k)=>{b.disabled=true; if(c._b[k]===c.b.a)b.classList.add('right'); else if(k===j)b.classList.add('wrong'); else b.classList.add('dim');});
+  if(ok)S.pts++; else S.mist.push(`${c.b.q} — ${c.b.a}. ${c.b.e}`);
+  hdr();
+  const x=$('#bx'); x.className='ex show '+(ok?'good':'bad'); x.innerHTML=`<b>${ok?'Так!':'Ні.'}</b> ${c.b.e}`;
+  $('#nr').classList.add('show'); $('#nb').focus({preventScroll:true});
+}
+const pairHTML=p=>`<span class="pair emo">${H[p[0]].s}${H[p[1]].s}</span><span>${H[p[0]].n.replace('Чужинці: ','')} + ${H[p[1]].n.replace('Чужинці: ','')}</span>`;
+function alliance(){
+  const a=AL[S.ai]; const opts=shuffle(a.o); a._o=opts;
+  app.innerHTML=`<div class="stage-head">${banner(`Книга союзів · ${S.ai+1} з ${AL.length}`)}<p class="task">Хто з ким домовився? Обери пару домів.</p></div>
+  <div class="chap"><div class="alev"><span class="dt">${a.d}</span><h3>${a.e}</h3></div>
+    <div class="opts" id="o1">${opts.map((p,i)=>`<button class="opt" data-i="${i}">${pairHTML(p)}</button>`).join('')}</div>
+    <div class="alex" id="ax"></div>
+    <div class="nextrow" id="nr"><button class="btn" id="nb">${S.ai<AL.length-1?'Наступний союз':'До епілогу'}</button></div></div>`;
+  app.querySelectorAll('#o1 .opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i, ok=opts[i].join()===a.a.join();
+    app.querySelectorAll('#o1 .opt').forEach((x,j)=>{x.disabled=true; if(opts[j].join()===a.a.join())x.classList.add('right'); else if(j===i)x.classList.add('wrong'); else x.classList.add('dim');});
+    if(ok)S.pts++; else S.mist.push(`${a.e} (${a.d}): ${a.x}`);
+    hdr(); const x=$('#ax'); x.className='alex show ex '+(ok?'good':'bad'); x.innerHTML=`<b>${ok?'Правильно!':'Ні.'}</b> ${a.x}`;
+    $('#nr').classList.add('show'); $('#nb').focus({preventScroll:true});
+  });
+  $('#nb').onclick=()=>{ if(S.ai<AL.length-1){S.ai++;alliance();window.scrollTo({top:0});} else go(3); };
+}
+function final(){
+  S.stage=4;hdr();
+  const pct=Math.round(S.pts/S.max*100);
+  let best=null; try{best=+localStorage.getItem('znohub-bulava-best')||null; if(!best||pct>best)localStorage.setItem('znohub-bulava-best',pct);}catch(e){}
+  const title=pct>=90?'Великий стратег':pct>=70?'Досвідчений отаман':pct>=50?'Молодий сотник':'Новобранець';
+  app.innerHTML=`<div class="res">${banner('Епілог')}
+    <div class="epi"><p>Так скінчилася гра за булаву. 18 березня 1921 р. Ризький мир поділив українські землі між Польщею та радянськими республіками. У листопаді 1921 р. військо УНР під проводом Ю. Тютюнника вирушило в Другий зимовий похід — останню спробу повернути трон. Невдало. Але пам’ять про боротьбу за незалежність пережила всі доми, що змагалися за Київ.</p></div>
+    <div class="score"><div class="ring" style="--p:${pct}"><span>${S.pts}/${S.max}</span></div>
+      <div><h2>Твій титул: ${title}</h2><p>Здобуто булав: ${S.pts} з ${S.max} (${pct}%).</p>${best&&best>pct?`<p style="margin-top:4px">Твій рекорд: ${best}%</p>`:''}</div></div>
+    <div class="chronlist"><h3>Хроніка київського трону</h3>${CH.map(c=>`<div class="cl"><span class="sg emo">${H[c.a].s}</span><span class="d">${c.d}</span><span class="w">${H[c.a].n}</span></div>`).join('')}</div>
+    ${S.mist.length?`<div class="mist"><h3>Що варто повторити</h3><ul>${S.mist.map(m=>`<li>${m}</li>`).join('')}</ul></div>`:''}
+    <div class="actions"><button class="btn" id="again">Зіграти ще раз</button><button class="btn ghost" id="home">На початок</button></div></div>`;
+  $('#again').onclick=()=>{reset();S.ci=0;go(1);}; $('#home').onclick=()=>{reset();intro();};
+}
+intro();
+</script>
+</body>
+</html>
